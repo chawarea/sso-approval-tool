@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Single Shift Operations (SSO) - Supply Chain SOP Approval Tool</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🏭 Single Shift Operations (SSO)</h1>
+            <h2>Supply Chain SOP Approval Tool</h2>
+            <p class="subtitle">INFC Single Shift Operations Evaluation & Approval System</p>
+        </header>
+
+        <div class="site-info">
+            <div class="info-group">
+                <label for="siteCode">Site Code:</label>
+                <input type="text" id="siteCode" placeholder="Enter FC/IXD Code (e.g., DEL4)">
+            </div>
+            <div class="info-group">
+                <label for="requestDate">Request Date:</label>
+                <input type="date" id="requestDate">
+            </div>
+            <div class="info-group">
+                <label for="targetDate">Target Go-Live Date:</label>
+                <input type="date" id="targetDate">
+            </div>
+            <div class="info-group">
+                <label for="requesterName">Requester Name:</label>
+                <input type="text" id="requesterName" placeholder="Enter requester name">
+            </div>
+        </div>
+
+        <!-- Approver Login Modal -->
+        <div id="approverModal" class="modal" style="display: none;">
+            <div class="modal-content">
+                <h3>🔐 Approver Authentication</h3>
+                <p>Please enter your Amazon Login ID to continue with approval</p>
+                <div class="modal-input-group">
+                    <label for="approverLoginId">Login ID:</label>
+                    <input type="text" id="approverLoginId" placeholder="Enter your Amazon Login ID (e.g., johndoe)">
+                </div>
+                <div class="modal-buttons">
+                    <button class="modal-cancel-btn" onclick="closeApproverModal()">Cancel</button>
+                    <button class="modal-confirm-btn" onclick="confirmApprover()">Confirm & Approve</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Current Approver Display -->
+        <div class="current-approver" id="currentApproverDisplay" style="display: none;">
+            <span>👤 Current Approver: <strong id="currentApproverName"></strong></span>
+            <button class="change-approver-btn" onclick="changeApprover()">Change</button>
+        </div>
+
+        <!-- Email Configuration Section -->
+        <div class="email-config" id="emailConfig">
+            <h4>📧 Email Notification Settings</h4>
+            <div class="email-recipients">
+                <label>Notification Recipients (comma-separated):</label>
+                <input type="text" id="emailRecipients" placeholder="user1@amazon.com, user2@amazon.com">
+            </div>
+        </div>
+
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="usecase1">Use Case 1<br><small>FC SSO (NVF+Trans-in)</small></button>
+            <button class="tab-btn" data-tab="usecase2">Use Case 2<br><small>FC SSO (Trans-in Only)</small></button>
+            <button class="tab-btn" data-tab="usecase3">Use Case 3<br><small>FC SSO (NVF Only)</small></button>
+            <button class="tab-btn" data-tab="usecase4">Use Case 4<br><small>IXD SSO (NVF+Trans-out)</small></button>
+        </div>
+
+        <!-- Use Case 1: FC SSO (NVF+Trans-in) -->
+        <div id="usecase1" class="tab-content active">
+            <div class="usecase-header">
+                <h3>Use Case 1: FC's proposal to move to Single Shift Operations (SSO) for both Vendor Freight + Trans-in</h3>
+                <div class="summary-stats">
+                    <span class="stat go-count">GO: <span id="uc1-go">0</span></span>
+                    <span class="stat nogo-count">NO GO: <span id="uc1-nogo">0</span></span>
+                    <span class="stat pending-count">PENDING: <span id="uc1-pending">0</span></span>
+                </div>
+            </div>
+            
+            <div class="progress-bar">
+                <div class="progress" id="progress1">0%</div>
+            </div>
+
+            <div class="checkpoints" id="checkpoints1"></div>
+
+            <div class="final-decision">
+                <h4>Final Decision for Use Case 1</h4>
+                <div class="decision-panel">
+                    <select id="finalDecision1" class="final-decision-select">
+                        <option value="">Select Final Decision</option>
+                        <option value="approved">✅ APPROVED - Proceed with SSO</option>
+                        <option value="rejected">❌ REJECTED - Cannot proceed</option>
+                        <option value="conditional">⚠️ CONDITIONAL - Proceed with conditions</option>
+                    </select>
+                    <textarea id="finalComments1" placeholder="Enter final comments/conditions..."></textarea>
+                    <button class="submit-decision-btn" onclick="submitFinalDecision(1)">Submit Final Decision</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Use Case 2: FC SSO (Trans-in Only) -->
+        <div id="usecase2" class="tab-content">
+            <div class="usecase-header">
+                <h3>Use Case 2: FC's proposal to move to Single Shift Operations (SSO) for Trans-in only</h3>
+                <div class="summary-stats">
+                    <span class="stat go-count">GO: <span id="uc2-go">0</span></span>
+                    <span class="stat nogo-count">NO GO: <span id="uc2-nogo">0</span></span>
+                    <span class="stat pending-count">PENDING: <span id="uc2-pending">0</span></span>
+                </div>
+            </div>
+            
+            <div class="progress-bar">
+                <div class="progress" id="progress2">0%</div>
+            </div>
+
+            <div class="checkpoints" id="checkpoints2"></div>
+
+            <div class="final-decision">
+                <h4>Final Decision for Use Case 2</h4>
+                <div class="decision-panel">
+                    <select id="finalDecision2" class="final-decision-select">
+                        <option value="">Select Final Decision</option>
+                        <option value="approved">✅ APPROVED - Proceed with SSO</option>
+                        <option value="rejected">❌ REJECTED - Cannot proceed</option>
+                        <option value="conditional">⚠️ CONDITIONAL - Proceed with conditions</option>
+                    </select>
+                    <textarea id="finalComments2" placeholder="Enter final comments/conditions..."></textarea>
+                    <button class="submit-decision-btn" onclick="submitFinalDecision(2)">Submit Final Decision</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Use Case 3: FC SSO (NVF Only) -->
+        <div id="usecase3" class="tab-content">
+            <div class="usecase-header">
+                <h3>Use Case 3: FC's proposal to move to Single Shift Operations (SSO) for Vendor Freight only</h3>
+                <div class="summary-stats">
+                    <span class="stat go-count">GO: <span id="uc3-go">0</span></span>
+                    <span class="stat nogo-count">NO GO: <span id="uc3-nogo">0</span></span>
+                    <span class="stat pending-count">PENDING: <span id="uc3-pending">0</span></span>
+                </div>
+            </div>
+            
+            <div class="progress-bar">
+                <div class="progress" id="progress3">0%</div>
+            </div>
+
+            <div class="checkpoints" id="checkpoints3"></div>
+
+            <div class="final-decision">
+                <h4>Final Decision for Use Case 3</h4>
+                <div class="decision-panel">
+                    <select id="finalDecision3" class="final-decision-select">
+                        <option value="">Select Final Decision</option>
+                        <option value="approved">✅ APPROVED - Proceed with SSO</option>
+                        <option value="rejected">❌ REJECTED - Cannot proceed</option>
+                        <option value="conditional">⚠️ CONDITIONAL - Proceed with conditions</option>
+                    </select>
+                    <textarea id="finalComments3" placeholder="Enter final comments/conditions..."></textarea>
+                    <button class="submit-decision-btn" onclick="submitFinalDecision(3)">Submit Final Decision</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Use Case 4: IXD SSO (NVF+Trans-out) -->
+        <div id="usecase4" class="tab-content">
+            <div class="usecase-header">
+                <h3>Use Case 4: IXD's proposal to move to Single Shift Operations (SSO) for both Vendor Freight + Trans-out</h3>
+                <div class="summary-stats">
+                    <span class="stat go-count">GO: <span id="uc4-go">0</span></span>
+                    <span class="stat nogo-count">NO GO: <span id="uc4-nogo">0</span></span>
+                    <span class="stat pending-count">PENDING: <span id="uc4-pending">0</span></span>
+                </div>
+            </div>
+            
+            <div class="progress-bar">
+                <div class="progress" id="progress4">0%</div>
+            </div>
+
+            <div class="checkpoints" id="checkpoints4"></div>
+
+            <div class="final-decision">
+                <h4>Final Decision for Use Case 4</h4>
+                <div class="decision-panel">
+                    <select id="finalDecision4" class="final-decision-select">
+                        <option value="">Select Final Decision</option>
+                        <option value="approved">✅ APPROVED - Proceed with SSO</option>
+                        <option value="rejected">❌ REJECTED - Cannot proceed</option>
+                        <option value="conditional">⚠️ CONDITIONAL - Proceed with conditions</option>
+                    </select>
+                    <textarea id="finalComments4" placeholder="Enter final comments/conditions..."></textarea>
+                    <button class="submit-decision-btn" onclick="submitFinalDecision(4)">Submit Final Decision</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="action-buttons">
+            <button class="btn-save" onclick="saveProgress()">💾 Save Progress</button>
+            <button class="btn-export" onclick="exportReport()">📄 Export Report</button>
+            <button class="btn-reset" onclick="resetAll()">🔄 Reset All</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
